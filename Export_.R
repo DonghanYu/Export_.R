@@ -676,13 +676,17 @@ calibrateInteractions <- function(subset, negativeControls) {
   return(subset)
 }
 
-# Safe density estimator to avoid errors when data length < 2
-safeDensity <- function(x, ...) {
+# Safe density estimator to avoid errors when data length < 2.
+# 표본이 2개 미만이면 density()가 오류를 내므로, 같은 격자(from~to, n개)에
+# NA 밀도를 담아 돌려줍니다. 격자를 유지해야 다른 집단의 밀도와 행 수가 맞고
+# preferenceScore(x축) 열이 NA로 덮이지 않습니다.
+safeDensity <- function(x, from = 0, to = 1, n = 512, ...) {
+  x <- x[!is.na(x)]
   if (length(x) < 2) {
     warning("safeDensity: data length < 2, returning NA density")
-    return(list(x = NA_real_, y = NA_real_))
+    return(list(x = seq(from, to, length.out = n), y = rep(NA_real_, n)))
   }
-  density(x, ...)
+  density(x, from = from, to = to, n = n, ...)
 }
 
 exportDiagnostics <- function(outputFolder,
